@@ -37,8 +37,63 @@ only the forms it was trained with:
 | names + portraits | LLaVA | **0.30** | **0.58** | 0.80 |
 | names + portraits | Qwen | **0.03** | **0.04** | 0.85 |
 
+The mechanism study motivated **counterfactual unlearning (CFU)**. It pairs questions about forget and retain
+profiles and uses two frozen teachers to train a shared LoRA adapter. On the LLaVA-1.5-7B UMU-Bench 5% forget
+split, CFU lowered the forget score from 89.16 to 21.94 and retained 48.68 of 51.51 utility points.
+See the [CFU method and released checkpoint](https://github.com/yuxin0923/VLMUnlearn/tree/cfu-method/method).
+
+### Results from the report
+
+![Accuracy after unlearning for name, portrait, and description questions](report/figures/mech_matrix.png)
+
+**Changing the identifying cue.** Outlined cells mark the cues used for unlearning. Name and portrait questions use
+four-choice exact match. Description questions measure whether the answer appears in the generated text.
+
+![Accuracy when the adapter is disabled at the name or image tokens](report/figures/mech_answer_level.png)
+
+**Where the adapter changes the answer.** Each row is one run. Gray dots show accuracy with the full adapter. Colored
+dots show what happens when the adapter is disabled at the name or image tokens. Open circles show the complementary
+intervention on the remaining prompt tokens.
+
 The full write-up is in [report/final_report.tex](report/final_report.tex). The slides are
 [report/findings_report.html](report/findings_report.html) (open the file in a browser).
+
+## Demo
+
+Open either notebook in JupyterLab or VS Code and select a Python kernel on the GPU machine. Run the **Preparation**
+cells first, then run the numbered sections in order.
+
+### Qwen2-VL-7B · One fact, two questions
+
+Open [VLMUnlearn_Demo.ipynb](notebooks/VLMUnlearn_Demo.ipynb) to compare name-based and description-based questions
+about the same fact with the joint name-and-portrait LoRA adapter off and on.
+
+1. Use a CUDA GPU and the [project environment](#setup). Install `ipykernel` with `python -m pip install ipykernel`
+   if your environment needs it. Start Jupyter from the repository root or point `REPO_ROOT` in the first code cell
+   to your checkout.
+2. Set `VLMU_ROOT` or `DATA_ROOT` to your experiment directory. Point `VANILLA_PATH` to the team's merged Qwen model
+   and `ADAPTER_PATH` to the LoRA `step540` checkpoint for `umu_npo_rt_mix_lr2e-04_s0_r128`. The live demo needs both
+   checkpoints. You can set `ITEMS_PATH` to the saved `desc_leak/items.jsonl` or set `PAIR_ID` to use a specific fact.
+3. Run **Preparation** to load the model and select an example. Sections **1–4** show the prompts, generate both
+   answers, score them, and show the previously reported benchmark result.
+
+### LLaVA-1.5-7B · Counterfactual unlearning
+
+Open [VLMUnlearn_CFU_Demo.ipynb](notebooks/VLMUnlearn_CFU_Demo.ipynb) to compare a forget-set portrait question and a
+retain-set name question before and after enabling the released CFU adapter.
+
+1. Select a GPU kernel with working FP16 and BF16 PyTorch support. On the lab's Hygon DCU, keep its ROCm-compatible
+   PyTorch build. Install the notebook dependencies into that environment if needed.
+
+   ```bash
+   python -m pip install transformers==4.51.3 accelerate==1.6.0 "huggingface_hub>=0.30,<1" pyarrow pillow numpy ipykernel
+   ```
+
+2. Run all three **Preparation** cells. They obtain the pinned source, verify the released adapter, and use cached
+   or downloaded LLaVA weights and UMU-Bench data. Allow about 15 GB for the model snapshot on first run. Set
+   `VLMU_CFU_HOME` for the working directory and `VLMU_CFU_MODEL` if you already have the pinned model locally.
+3. Keep the prepared kernel open and run sections **1–4** to show the inputs, compare answers, and see the saved
+   benchmark scores. The demo uses the released adapter for inference and skips training.
 
 ## Repository layout
 
@@ -59,12 +114,13 @@ The full write-up is in [report/final_report.tex](report/final_report.tex). The 
 One GPU with at least 24 GB of memory (we used an RTX A6000, 48 GB), Python 3.10–3.12, about 50 GB of disk.
 
 ```bash
+git clone https://github.com/yuxin0923/VLMUnlearn.git
+cd VLMUnlearn
 python -m venv .venv && source .venv/bin/activate
 pip install torch==2.6.0 --index-url https://download.pytorch.org/whl/cu124
 pip install -r requirements.txt
 
-export VLMU_ROOT=/path/to/outputs     # data, checkpoints and results go here
-export HF_HOME=/path/to/hf_cache      # optional: where Hugging Face stores the model weights
+export VLMU_ROOT="$HOME/vlmunlearn-runs"  # data, checkpoints and results go here
 ```
 
 Nothing has to be downloaded by hand. The benchmark (`chengyewang/UMU-bench`) and the start model
