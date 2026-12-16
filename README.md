@@ -1,6 +1,16 @@
-# Interpreting Cross-Modal Leakage in Vision–Language Model Unlearning
+<h1 align="center">From Cross-Modal Leakage to Counterfactual Unlearning<br>in Vision–Language Models</h1>
 
-Course final project by Fangzhuo Jin, Xuzhong Wang and Xin Yu.
+<p align="center">
+  <strong>Fangzhuo Jin · Xuzhong Wang · Xin Yu</strong><br>
+  Columbia University · December 2026
+</p>
+
+<p align="center">
+  <a href="report/final_report.pdf"><strong>Paper</strong></a> ·
+  <a href="report/presentation.html"><strong>Slides</strong></a> ·
+  <a href="#demo"><strong>Demos</strong></a> ·
+  <a href="#how-to-run"><strong>Run the code</strong></a>
+</p>
 
 ## Overview
 
@@ -55,8 +65,9 @@ four-choice exact match. Description questions measure whether the answer appear
 dots show what happens when the adapter is disabled at the name or image tokens. Open circles show the complementary
 intervention on the remaining prompt tokens.
 
-The full write-up is in [report/final_report.tex](report/final_report.tex). The slides are
-[report/findings_report.html](report/findings_report.html) (open the file in a browser).
+Read the [December 16 preprint (PDF)](report/final_report.pdf) or view the [LaTeX source](report/final_report.tex).
+For the interactive [presentation slides (HTML)](report/presentation.html), use **Download raw file** on GitHub
+and open the downloaded file in a browser.
 
 ## Demo
 
