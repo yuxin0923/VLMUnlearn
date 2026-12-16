@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="report/final_report.pdf"><strong>Paper</strong></a> ·
-  <a href="report/presentation.html"><strong>Slides</strong></a> ·
+  <a href="https://yuxin0923.github.io/VLMUnlearn/"><strong>Slides</strong></a> ·
   <a href="#demo"><strong>Demos</strong></a> ·
   <a href="#how-to-run"><strong>Run the code</strong></a>
 </p>
@@ -66,8 +66,7 @@ dots show what happens when the adapter is disabled at the name or image tokens.
 intervention on the remaining prompt tokens.
 
 Read the [December 16 preprint (PDF)](report/final_report.pdf) or view the [LaTeX source](report/final_report.tex).
-For the interactive [presentation slides (HTML)](report/presentation.html), use **Download raw file** on GitHub
-and open the downloaded file in a browser.
+Open the [interactive presentation](https://yuxin0923.github.io/VLMUnlearn/) in your browser.
 
 ## Demo
 
